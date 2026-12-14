@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.1.0](https://github.com/roquerodrigo/workflows/compare/v3.0.0...v3.1.0) (2026-12-14)
+
+Adds a reusable Commit lint workflow and updates the setup-uv and setup-node actions used by the composite actions.
+
+### New features
+
+- New reusable Commit lint workflow fails a pull request when any commit subject is not a Conventional Commit, with an optional types input to replace the accepted types. ([#69](https://github.com/roquerodrigo/workflows/pull/69))
+
+### Improvements
+
+- The setup-python composite action now uses astral-sh/setup-uv 10.4.2. ([#65](https://github.com/roquerodrigo/workflows/pull/65), [#71](https://github.com/roquerodrigo/workflows/pull/71), [#74](https://github.com/roquerodrigo/workflows/pull/74))
+- The setup-node composite action now uses actions/setup-node 7.2.0. ([#74](https://github.com/roquerodrigo/workflows/pull/74))
+
 ## [3.0.0](https://github.com/roquerodrigo/workflows/compare/v2.3.0...v3.0.0) (2026-11-03)
 
 Release and Home Assistant validation move to Home Assistant Autopilot and Release Autopilot, with breaking removals of the older workflows.
