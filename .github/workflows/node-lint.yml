@@ -1,8 +1,9 @@
 name: Node lint
 
-# ESLint runs directly rather than through the consumer's `lint` script: that
-# script carries `--fix`, which rewrites files and reports success for anything
-# auto-fixable — exactly what CI must not do.
+# Without `script`, ESLint runs directly rather than through the consumer's `lint`
+# script: that script carries `--fix`, which rewrites files and reports success for
+# anything auto-fixable — exactly what CI must not do. A consumer whose lint script
+# only checks (oxlint, Prettier --check) names it in `script` instead.
 
 on:
   workflow_call:
@@ -12,6 +13,13 @@ on:
         required: false
         type: string
         default: "24"
+      script:
+        description: >-
+          npm script that checks the code without fixing it. Empty runs ESLint
+          directly.
+        required: false
+        type: string
+        default: ""
 
 permissions: {}
 
@@ -34,4 +42,11 @@ jobs:
           node-version: ${{ inputs.node-version }}
 
       - name: Check lint rules
-        run: npx eslint
+        env:
+          SCRIPT: ${{ inputs.script }}
+        run: |
+          if [ -n "$SCRIPT" ]; then
+            npm run "$SCRIPT"
+          else
+            npx eslint
+          fi
