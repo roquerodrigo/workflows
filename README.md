@@ -22,7 +22,7 @@ actions/                          composite actions — the shared steps
 .github/workflows/                reusable workflows — one concern each
 ├── python-lint.yml               Ruff, Mypy
 ├── python-test.yml               Pytest
-├── node-lint.yml                 ESLint
+├── node-lint.yml                 ESLint, or the consumer's own check-only lint script
 ├── node-build.yml                npm run build
 ├── node-test.yml                 npm test
 ├── codeql.yml                    CodeQL, any language
