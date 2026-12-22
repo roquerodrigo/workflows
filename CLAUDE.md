@@ -41,4 +41,6 @@ a PR:
 ## Git
 
 Public repo with branch protection: work on a feature branch, open a PR, let CI go
-green. Merge with **rebase merge only** (squash and merge-commit are disabled).
+green. Merge by **squash or rebase, never with a merge commit**: its message gets in the
+way of the changelog Release Autopilot generates. The title of a pull request merged by
+squash is a Conventional Commit too.
