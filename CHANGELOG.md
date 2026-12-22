@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.1.0](https://github.com/roquerodrigo/workflows/compare/v3.0.0...v3.1.0) (2026-12-22)
+
+Adds reusable workflows for commit linting and Docker image publishing, and lets node-lint run a custom check-only script.
+
+### New features
+
+- New reusable Commit lint workflow fails a pull request when any commit subject is not a Conventional Commit, with an optional types input to replace the accepted types. ([#69](https://github.com/roquerodrigo/workflows/pull/69))
+- The node-lint workflow accepts an optional script input to run a check-only npm lint script, such as oxlint or Prettier --check, instead of ESLint. ([#75](https://github.com/roquerodrigo/workflows/pull/75))
+- New reusable workflow publishes a repository's Dockerfile as an image to GitHub Container Registry, tagged latest and by commit, with platforms, runner and build-args inputs. ([#77](https://github.com/roquerodrigo/workflows/pull/77))
+
+### Improvements
+
+- Updated astral-sh/setup-uv to 10.4.2 and actions/setup-node to 7.2.0 in the shared setup-python and setup-node actions. ([#65](https://github.com/roquerodrigo/workflows/pull/65), [#71](https://github.com/roquerodrigo/workflows/pull/71), [#74](https://github.com/roquerodrigo/workflows/pull/74))
+
 ## [3.0.0](https://github.com/roquerodrigo/workflows/compare/v2.3.0...v3.0.0) (2026-11-03)
 
 Release and Home Assistant validation move to Home Assistant Autopilot and Release Autopilot, with breaking removals of the older workflows.
