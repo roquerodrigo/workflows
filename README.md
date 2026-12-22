@@ -28,6 +28,7 @@ actions/                          composite actions — the shared steps
 ├── codeql.yml                    CodeQL, any language
 ├── publish-pypi.yml              build and upload to PyPI
 ├── publish-npm.yml               build and publish to npm
+├── publish-docker.yml            build and push to GitHub Container Registry
 ├── auto-assign.yml               assign the maintainer and the author, optionally request a review
 ├── commit-lint.yml               every commit of a pull request is a Conventional Commit
 ├── update-pr-branch.yml          rebase the pull request onto its base
@@ -191,6 +192,22 @@ Each package needs the publisher registered once, under **Package settings >
 Trusted publisher** on npmjs.com: GitHub Actions, the consuming repository, and
 the caller's workflow filename. The OIDC claim names the entry workflow, not the
 reusable one.
+
+### Docker image
+
+`publish-docker.yml` builds the `Dockerfile` at the root of the calling repository and
+pushes it to `ghcr.io/<owner>/<repository>`, tagged `latest` and `sha-<commit>`. It
+builds for `linux/arm64` on a native runner by default; the `platforms` and `runner`
+inputs change both. The job needs no secret beyond the automatic token:
+
+```yaml
+jobs:
+  publish:
+    permissions:
+      contents: read
+      packages: write
+    uses: roquerodrigo/workflows/.github/workflows/publish-docker.yml@main
+```
 
 ### Commit lint
 
