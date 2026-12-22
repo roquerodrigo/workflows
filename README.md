@@ -240,7 +240,8 @@ jobs:
 
 Each commit subject, not only the pull request title, must read
 `type(scope): description`, because a rebase merge lands every commit on `main`
-and Release Autopilot reads them. The accepted types default to `build chore ci
+and Release Autopilot reads them. The check does not read the title: write it in the
+same format before a squash merge, which turns it into the commit subject. The accepted types default to `build chore ci
 deps deps-dev docs feat fix perf refactor revert style test`; the `types` input
 replaces the list.
 

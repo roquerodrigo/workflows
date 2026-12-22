@@ -1,11 +1,12 @@
 name: Commit lint
 
-# Rebase is the only merge method, so every commit of a pull request lands on
-# the base branch as it is, and Release Autopilot reads those commits to pick
-# the next version and write the notes. That is why each commit subject is
-# checked, not only the pull request title.
+# A rebase merge lands every commit of a pull request on the base branch as it
+# is, and Release Autopilot reads those commits to pick the next version and
+# write the notes. That is why each commit subject is checked, not only the
+# pull request title.
 #
-# Merge commits are skipped: a rebase merge never carries them onto the base.
+# Merge commits are skipped: neither a squash nor a rebase carries them onto
+# the base.
 
 on:
   workflow_call:
