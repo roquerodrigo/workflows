@@ -6,6 +6,7 @@ updates:
       - /
       - /actions/setup-python
       - /actions/setup-node
+      - /actions/code-review
     schedule:
       interval: weekly
       day: monday

@@ -1,0 +1,55 @@
+name: Code review
+description: Reviews a pull request with Claude and posts the findings as comments.
+
+inputs:
+  claude-code-oauth-token:
+    description: Token of a Claude subscription, generated with `claude setup-token`.
+    required: true
+  model:
+    description: Model that leads the review.
+    required: false
+    default: opus
+  plugin-marketplaces:
+    description: Git URLs of extra plugin marketplaces, one per line.
+    required: false
+    default: ""
+  plugins:
+    description: Extra plugins to install, one `plugin@marketplace` per line.
+    required: false
+    default: ""
+  instructions:
+    description: What the review must do besides looking for bugs and broken CLAUDE.md rules.
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # The review fetches the base branch, which takes the credentials of the
+    # checkout on a private repository.
+    - name: Check out the pull request # zizmor: ignore[artipacked]
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Review
+      uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
+      env:
+        # The action ends with Claude's turn, without waiting for agents in the
+        # background: the job would pass with no review.
+        CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1"
+      with:
+        claude_code_oauth_token: ${{ inputs.claude-code-oauth-token }}
+        plugin_marketplaces: |
+          https://github.com/anthropics/claude-plugins-official.git
+          ${{ inputs.plugin-marketplaces }}
+        plugins: |
+          code-review@claude-plugins-official
+          ${{ inputs.plugins }}
+        prompt: |
+          /code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}
+
+          Write every comment in the language of the README of this repository.
+
+          ${{ inputs.instructions }}
+        claude_args: >-
+          --model ${{ inputs.model }}
+          --allowedTools "Skill,Read(~/.claude/plugins/**),mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh search:*)"
