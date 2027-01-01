@@ -17,7 +17,8 @@ here and reaches every repository on its next run.
 ```
 actions/                          composite actions — the shared steps
 ├── setup-python/                 uv, interpreter, dependency groups, cache
-└── setup-node/                   Node, npm cache, npm ci
+├── setup-node/                   Node, npm cache, npm ci
+└── code-review/                  review of a pull request by Claude
 
 .github/workflows/                reusable workflows — one concern each
 ├── python-lint.yml               Ruff, Mypy
@@ -244,6 +245,55 @@ and Release Autopilot reads them. The check does not read the title: write it in
 same format before a squash merge, which turns it into the commit subject. The accepted types default to `build chore ci
 deps deps-dev docs feat fix perf refactor revert style test`; the `types` input
 replaces the list.
+
+### Code review
+
+`.github/workflows/code-review.yml`
+
+```yaml
+name: Code review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened]
+
+concurrency:
+  group: code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  review:
+    name: Review
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && !github.event.pull_request.draft
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Review
+        uses: roquerodrigo/workflows/actions/code-review@main
+        with:
+          claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+```
+
+Findings are posted as inline comments by the [Claude GitHub App](https://github.com/apps/claude),
+which has to be installed on the repository. The review looks for bugs and broken
+`CLAUDE.md` rules; `plugins` and `instructions` add to it, such as a skill with the
+conventions of the project.
+
+- It is a composite action, and not a reusable workflow, because the app compares the
+  workflow that runs with the one on the default branch. For the same reason, it skips
+  a pull request that adds or changes this file.
+- Pull requests from forks and from Dependabot receive no secrets, so the caller skips
+  them.
 
 ## Conventions
 
