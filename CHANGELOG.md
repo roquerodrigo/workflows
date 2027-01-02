@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.1.0](https://github.com/roquerodrigo/workflows/compare/v3.0.0...v3.1.0) (2027-01-02)
+
+This release adds a Claude code review action, reusable workflows for commit linting and Docker image publishing, and custom Node lint scripts.
+
+### New features
+
+- A new code-review action reviews pull requests with Claude, comments on required fixes, and approves or requests changes, with further rounds on request. ([#80](https://github.com/roquerodrigo/workflows/pull/80), [#82](https://github.com/roquerodrigo/workflows/pull/82), [#85](https://github.com/roquerodrigo/workflows/pull/85), [#87](https://github.com/roquerodrigo/workflows/pull/87))
+- A new reusable commit lint workflow fails pull requests with commit subjects that do not follow Conventional Commits. ([#69](https://github.com/roquerodrigo/workflows/pull/69))
+- A new reusable workflow builds a repository's Dockerfile and publishes the image to GitHub Container Registry. ([#77](https://github.com/roquerodrigo/workflows/pull/77), [#79](https://github.com/roquerodrigo/workflows/pull/79))
+- The Node lint workflow accepts a new script input to run a check-only npm lint script instead of ESLint. ([#75](https://github.com/roquerodrigo/workflows/pull/75))
+
+### Improvements
+
+- The setup-python action now uses astral-sh/setup-uv 10.4.2. ([#65](https://github.com/roquerodrigo/workflows/pull/65), [#71](https://github.com/roquerodrigo/workflows/pull/71), [#74](https://github.com/roquerodrigo/workflows/pull/74))
+- The setup-node action now uses actions/setup-node 7.2.0. ([#74](https://github.com/roquerodrigo/workflows/pull/74))
+- The CodeQL workflow now uses github/codeql-action 4.39.7. ([#67](https://github.com/roquerodrigo/workflows/pull/67), [#71](https://github.com/roquerodrigo/workflows/pull/71), [#73](https://github.com/roquerodrigo/workflows/pull/73), [#76](https://github.com/roquerodrigo/workflows/pull/76), [#79](https://github.com/roquerodrigo/workflows/pull/79))
+
 ## [3.0.0](https://github.com/roquerodrigo/workflows/compare/v2.3.0...v3.0.0) (2026-11-03)
 
 Release and Home Assistant validation move to Home Assistant Autopilot and Release Autopilot, with breaking removals of the older workflows.
