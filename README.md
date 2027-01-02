@@ -18,7 +18,7 @@ here and reaches every repository on its next run.
 actions/                          composite actions — the shared steps
 ├── setup-python/                 uv, interpreter, dependency groups, cache
 ├── setup-node/                   Node, npm cache, npm ci
-└── code-review/                  review of a pull request by Claude
+└── code-review/                  review of a pull request by Claude, in rounds
 
 .github/workflows/                reusable workflows — one concern each
 ├── python-lint.yml               Ruff, Mypy
@@ -256,10 +256,8 @@ name: Code review
 on:
   pull_request:
     types: [opened, ready_for_review, reopened]
-
-concurrency:
-  group: code-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  issue_comment:
+    types: [created]
 
 permissions: {}
 
@@ -267,9 +265,18 @@ jobs:
   review:
     name: Review
     if: >-
-      github.event.pull_request.head.repo.full_name == github.repository
+      (github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
       && !github.event.pull_request.draft
-      && github.event.pull_request.user.login != 'dependabot[bot]'
+      && github.event.pull_request.user.login != 'dependabot[bot]')
+      || (github.event_name == 'issue_comment'
+      && github.event.issue.pull_request
+      && startsWith(github.event.comment.body, '@claude review')
+      && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
+    # Of the job and not of the workflow, where any comment would cancel a review.
+    concurrency:
+      group: code-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -284,16 +291,25 @@ jobs:
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 ```
 
-Findings are posted as inline comments by the [Claude GitHub App](https://github.com/apps/claude),
-which has to be installed on the repository. The review looks for bugs and broken
-`CLAUDE.md` rules; `plugins` and `instructions` add to it, such as a skill with the
-conventions of the project.
+The [Claude GitHub App](https://github.com/apps/claude), which has to be installed on the
+repository, comments on what has to be fixed and then requests changes, or approves when
+there is nothing. The review looks for bugs and broken `CLAUDE.md` rules; `plugins` and
+`instructions` add to it, such as a skill with the conventions of the project.
 
+After the fixes, comment `@claude review`. The next round checks each conversation against
+the code, resolves the ones that were fixed, reopens the ones that were not, and looks only
+at what changed since. GitHub offers no way to request a review from an app again, hence
+the comment.
+
+- The result does not depend on what Claude thinks of the pull request: it is approved only
+  when every conversation the review started is resolved and no commit arrived meanwhile.
+  A run that ends without a result fails.
+- An approval is not withdrawn by later commits, unless the branch protection dismisses
+  stale ones. Comment again after pushing more.
 - It is a composite action, and not a reusable workflow, because the app compares the
   workflow that runs with the one on the default branch. For the same reason, it skips
   a pull request that adds or changes this file.
-- Pull requests from forks and from Dependabot receive no secrets, so the caller skips
-  them.
+- Pull requests from forks are not reviewed.
 
 ## Conventions
 
