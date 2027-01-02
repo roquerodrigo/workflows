@@ -11,7 +11,6 @@ from pull_request_review.github import GitHub
 from pull_request_review.prompt import build_prompt
 from pull_request_review.review_error import ReviewError
 from pull_request_review.review_history import ReviewHistory
-from pull_request_review.review_request import ReviewRequest
 from pull_request_review.review_round import ReviewRound
 from pull_request_review.review_threads import ReviewThreads
 from pull_request_review.verdict import decide_verdict
@@ -21,8 +20,7 @@ def main() -> int:
     arguments = _parse_arguments()
     github = GitHub()
     repository = os.environ["GITHUB_REPOSITORY"]
-    # What asks for the first review knows the branch and not the number.
-    number = int(os.environ.get("REVIEW_PULL_REQUEST") or 0)
+    number = int(os.environ["REVIEW_PULL_REQUEST"])
     history = ReviewHistory(github, repository, number)
     threads = ReviewThreads(github, repository, number)
     try:
@@ -42,14 +40,12 @@ def main() -> int:
                 print("Reopened")
             case "conclude":
                 _conclude(history, threads, _read_text(arguments.file))
-            case "request":
-                _request(ReviewRequest(github, repository), number)
             case "verify":
                 state = history.require_verdict(os.environ["REVIEW_COMMIT"], int(os.environ["REVIEW_LAST_ID"]))
                 print(f"Result: {state}")
     except ReviewError as error:
         print(
-            f"::error::{error}" if arguments.command in ("plan", "brief", "verify", "request") else error,
+            f"::error::{error}" if arguments.command in ("plan", "brief", "verify") else error,
             file=sys.stderr,
         )
 
@@ -61,7 +57,7 @@ def main() -> int:
 def _parse_arguments() -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="pr-review")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("plan", "brief", "verify", "request"):
+    for name in ("plan", "brief", "verify"):
         commands.add_parser(name)
 
     for name in ("resolve", "reopen"):
@@ -105,13 +101,6 @@ def _brief(github: GitHub, threads: ReviewThreads, repository: str, number: int)
         instructions=os.environ["REVIEW_INSTRUCTIONS"],
     )
     _write_output("prompt", prompt)
-
-
-def _request(request: ReviewRequest, number: int) -> None:
-    if number:
-        print(request.for_author(number))
-    else:
-        print(request.for_new_pull_request(head=os.environ["REVIEW_HEAD"], commit=os.environ["REVIEW_COMMIT"]))
 
 
 def _conclude(history: ReviewHistory, threads: ReviewThreads, summary: str) -> None:

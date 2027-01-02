@@ -12,6 +12,5 @@ rules:
     ignore:
       # Only a comment of somebody who can write to the repository starts the
       # code review. It reads the code of a fork and never runs it, and nothing
-      # from the pull request reaches a shell. The job that asks for the review
-      # of a fork checks nothing out.
+      # from the pull request reaches a shell.
       - code-review.yml
