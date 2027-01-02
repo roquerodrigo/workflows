@@ -23,6 +23,10 @@ a PR:
 - `actionlint`
 - `uvx --from 'zizmor>=1,<2' zizmor --persona regular --min-severity low .`
   (needs `GH_TOKEN` set; audit policy lives in `zizmor.yml`)
+- The code of `actions/code-review`, from its folder: `python3 -m unittest discover -s tests -t .`
+
+Nothing in CI runs the review itself. Before merging a change to its prompts or steps, try it
+from a private repository whose caller points at the branch.
 
 ## Conventions not obvious from a single file
 

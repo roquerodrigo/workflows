@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+PYTHONPATH="${root}" PYTHONDONTWRITEBYTECODE=1 exec python3 -P -m pull_request_review "$@"
