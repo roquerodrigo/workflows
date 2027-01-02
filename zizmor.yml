@@ -8,3 +8,9 @@ rules:
         # the setup steps it is meant to share.
         roquerodrigo/*: ref-pin
         "*": hash-pin
+  dangerous-triggers:
+    ignore:
+      # A comment starts the code review only when its author can write to the
+      # repository. Pull requests from forks are refused before anything is
+      # checked out, and nothing from the pull request reaches a shell.
+      - code-review.yml
