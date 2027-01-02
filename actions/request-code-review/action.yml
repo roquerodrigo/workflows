@@ -1,0 +1,26 @@
+name: Request code review
+description: Asks for the code review of a contributor's pull request, whose own runs get no secrets.
+
+inputs:
+  token:
+    description: Token of a maintainer, who comments the request. A comment made with the token of the workflow starts no run.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Ask for the review
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GH_TOKEN: ${{ inputs.token }}
+        REVIEW_COMMIT: ${{ github.event.workflow_run.head_sha }}
+        REVIEW_HEAD: ${{ github.event.workflow_run.head_repository.owner.login }}:${{ github.event.workflow_run.head_branch }}
+        REVIEW_PULL_REQUEST: ${{ github.event.issue.number }}
+      run: |
+        if [ -z "$GH_TOKEN" ]; then
+          echo "::notice::No token to ask with: a maintainer has to comment the request"
+          exit 0
+        fi
+
+        "$ACTION_PATH/../code-review/bin/pr-review" request

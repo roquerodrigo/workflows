@@ -42,10 +42,13 @@ class NextRoundTest(unittest.TestCase):
 
         self.assertEqual((review_round.commit, review_round.previous_commit), ("bbb", "aaa"))
 
-    def test_forks_and_closed_pull_requests_get_no_review(self):
-        for options in ({"head_repository": "jane/name"}, {"head_repository": None}, {"state": "closed"}):
-            with self.subTest(options):
-                self.assertIsNone(history(**options).next_round())
+    def test_a_fork_is_reviewed_even_after_it_was_deleted(self):
+        for head_repository in ("jane/name", None):
+            with self.subTest(head_repository):
+                self.assertEqual(history(head_repository=head_repository).next_round().commit, "bbb")
+
+    def test_a_closed_pull_request_gets_no_review(self):
+        self.assertIsNone(history(state="closed").next_round())
 
 
 class SubmitTest(unittest.TestCase):

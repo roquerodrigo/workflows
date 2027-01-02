@@ -10,7 +10,8 @@ rules:
         "*": hash-pin
   dangerous-triggers:
     ignore:
-      # A comment starts the code review only when its author can write to the
-      # repository. Pull requests from forks are refused before anything is
-      # checked out, and nothing from the pull request reaches a shell.
+      # Only a comment of somebody who can write to the repository starts the
+      # code review. It reads the code of a fork and never runs it, and nothing
+      # from the pull request reaches a shell. The job that asks for the review
+      # of a fork checks nothing out.
       - code-review.yml
