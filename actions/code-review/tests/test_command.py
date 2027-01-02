@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+import unittest.mock
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -10,6 +11,7 @@ from unittest.mock import patch
 from pull_request_review.__main__ import main
 from pull_request_review.github import GitHub
 from pull_request_review.review_error import ReviewError
+from pull_request_review.review_request import ReviewRequest
 
 THREAD = {
     "id": "ONE",
@@ -147,6 +149,20 @@ class CommandTest(unittest.TestCase):
                 self.assertEqual(self.run_command(*arguments)[0], 0)
 
         self.assertEqual(self.posted, [{"body": "One problem is left."}])
+
+    def test_request_tells_a_new_pull_request_from_a_comment_of_the_author(self):
+        new = {"REVIEW_PULL_REQUEST": "", "REVIEW_HEAD": "jane:fix", "REVIEW_COMMIT": "bbb"}
+        for environment, method, call in (
+            (new, "for_new_pull_request", unittest.mock.call(head="jane:fix", commit="bbb")),
+            ({}, "for_author", unittest.mock.call(7)),
+        ):
+            with (
+                self.subTest(method),
+                patch.dict(os.environ, environment),
+                patch.object(ReviewRequest, method, return_value="Asked") as request,
+            ):
+                self.assertEqual(self.run_command("request"), (0, "Asked\n"))
+                self.assertEqual(request.call_args, call)
 
     def test_verify_fails_the_job_without_a_result(self):
         code, text = self.run_command("verify")

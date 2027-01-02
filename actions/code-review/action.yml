@@ -44,6 +44,7 @@ runs:
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         ref: ${{ steps.plan.outputs.commit }}
+        persist-credentials: ${{ github.event.repository.private }}
 
     - name: Gather what the review needs
       id: brief
@@ -69,6 +70,9 @@ runs:
         REVIEW_COMMIT: ${{ steps.plan.outputs.commit }}
         REVIEW_PULL_REQUEST: ${{ github.event.pull_request.number || github.event.issue.number }}
       with:
+        # Only a comment of somebody who can write to the repository gets here with
+        # the code of a fork, and nothing that is allowed below runs it.
+        allow_fork_prs: "true"
         claude_code_oauth_token: ${{ inputs.claude-code-oauth-token }}
         plugin_marketplaces: |
           https://github.com/anthropics/claude-plugins-official.git
