@@ -18,8 +18,7 @@ here and reaches every repository on its next run.
 actions/                          composite actions — the shared steps
 ├── setup-python/                 uv, interpreter, dependency groups, cache
 ├── setup-node/                   Node, npm cache, npm ci
-├── code-review/                  review of a pull request by Claude, in rounds
-└── request-code-review/          ask for that review on a contributor's pull request
+└── code-review/                  review of a pull request by Claude, in rounds
 
 .github/workflows/                reusable workflows — one concern each
 ├── python-lint.yml               Ruff, Mypy
@@ -255,50 +254,20 @@ replaces the list.
 name: Code review
 
 on:
-  pull_request:
-    types: [opened, ready_for_review, reopened]
   issue_comment:
     types: [created]
-  workflow_run:
-    workflows: [Commit lint]
-    types: [completed]
 
 permissions: {}
 
 jobs:
-  request:
-    name: Request
-    if: >-
-      (github.event_name == 'workflow_run'
-      && github.event.workflow_run.event == 'pull_request'
-      && github.event.workflow_run.head_repository.full_name != github.repository)
-      || (github.event_name == 'issue_comment'
-      && github.event.issue.pull_request
-      && startsWith(github.event.comment.body, '@claude review')
-      && github.event.comment.user.login == github.event.issue.user.login
-      && !contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Request
-        uses: roquerodrigo/workflows/actions/request-code-review@main
-        with:
-          token: ${{ secrets.MAINTAINER_TOKEN }}
-
   review:
     name: Review
     if: >-
-      (github.event_name == 'pull_request'
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && !github.event.pull_request.draft
-      && github.event.pull_request.user.login != 'dependabot[bot]')
-      || (github.event_name == 'issue_comment'
-      && github.event.issue.pull_request
+      github.event.issue.pull_request
+      && github.event.comment.author_association == 'OWNER'
       && startsWith(github.event.comment.body, '@claude review')
-      && contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association))
-    # Of the job and not of the workflow, where any comment would cancel a review.
     concurrency:
-      group: code-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      group: code-review-${{ github.event.issue.number }}
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -314,31 +283,27 @@ jobs:
           claude-code-oauth-token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 ```
 
-The [Claude GitHub App](https://github.com/apps/claude), which has to be installed on the
+The review only runs when the owner of the repository comments `@claude review` on a pull
+request, and nothing starts it otherwise. In an organization, accept `MEMBER` too. The
+[Claude GitHub App](https://github.com/apps/claude), which has to be installed on the
 repository, comments on what has to be fixed and then requests changes, or approves when
 there is nothing. The review looks for bugs and broken `CLAUDE.md` rules; `plugins` and
 `instructions` add to it, such as a skill with the conventions of the project.
 
-New commits start no review. After the fixes, the author of the pull request or a maintainer
-comments `@claude review`, and the next round checks each conversation against the code,
-resolves the ones that were fixed, reopens the ones that were not, and looks only at what
-changed since. GitHub offers no way to request a review from an app again, hence the comment.
+The same comment asks for another round after the fixes. It checks each conversation against
+the code, resolves the ones that were fixed, reopens the ones that were not, and looks only at
+what changed since.
 
-- **Contributors:** GitHub gives no secrets to the runs of a pull request from a fork. The
-  `request` job asks for its review once the Commit lint run completes, by commenting
-  `@claude review` with `MAINTAINER_TOKEN`, a token of a maintainer, and folding the comment.
-  It does the same when the author asks for another round. A new contributor's runs wait for
-  approval, and so does the first review.
-- The code of a fork is only read, never run, and `CLAUDE.md` and the settings of Claude
-  come from the base branch.
+- Pull requests from forks are reviewed too: a comment runs the workflow of the default
+  branch, which has the secrets. Their code is only read, never run, and `CLAUDE.md` and the
+  settings of Claude come from the base branch.
 - The result does not depend on what Claude thinks of the pull request: it is approved only
   when every conversation the review started is resolved and no commit arrived meanwhile.
   A run that ends without a result fails.
 - An approval is not withdrawn by later commits, unless the branch protection dismisses
   stale ones. Ask again after pushing more.
 - It is a composite action, and not a reusable workflow, because the app compares the
-  workflow that runs with the one on the default branch. For the same reason, it skips
-  a pull request from the repository itself that adds or changes this file.
+  workflow that runs with the one on the default branch.
 
 ## Conventions
 
